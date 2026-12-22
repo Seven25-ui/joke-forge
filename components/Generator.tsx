@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { motion } from "framer-motion";
+import { toast } from "sonner";
 import JokeCard from "./JokeCard";
 import MoodSelector from "./MoodSelector";
 import type { Joke } from "@/lib/types";
@@ -29,9 +31,11 @@ export default function Generator() {
       setJokes(
         data.jokes?.map((j: Joke | { content: string }) => j.content) ?? []
       );
+      toast.success("Jokes generated! 🔥");
     } catch (err) {
       console.error(err);
       setError("Wala makagenerate og jokes. Check API keys / console.");
+      toast.error("Generation failed 😢");
     } finally {
       setLoading(false);
     }
@@ -71,14 +75,16 @@ export default function Generator() {
       </div>
 
       {/* Generate button */}
-      <button
+      <motion.button
         type="button"
         onClick={generate}
         disabled={loading}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
         className="w-full rounded-xl bg-violet-600 py-3 font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
       >
         {loading ? "Nag-isip pa ang AI... 🤔" : "Generate Jokes 🔥"}
-      </button>
+      </motion.button>
 
       {/* Error */}
       {error && (
