@@ -16,8 +16,8 @@ export default function MoodSelector({ moods, selected, onSelect }: Props) {
           onClick={() => onSelect(m)}
           className={`rounded-full px-4 py-2 text-sm font-medium transition ${
             selected === m
-              ? "bg-violet-600 text-white shadow-md shadow-violet-600/30"
-              : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+              ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/30"
+              : "bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700"
           }`}
         >
           {m}

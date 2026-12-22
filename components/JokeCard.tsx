@@ -8,17 +8,34 @@ interface Props {
   content: string;
   language?: string;
   mood?: string;
+  jokeId?: string;
 }
 
-export default function JokeCard({ content, language, mood }: Props) {
+export default function JokeCard({ content, language, mood, jokeId }: Props) {
   const [copied, setCopied] = useState(false);
   const [showShare, setShowShare] = useState(false);
+  const [reacted, setReacted] = useState<string | null>(null);
 
   async function copy() {
     await navigator.clipboard.writeText(content);
     setCopied(true);
     toast.success("Copied to clipboard! 📋");
     setTimeout(() => setCopied(false), 1500);
+  }
+
+  async function react(type: "laugh" | "fire" | "skull") {
+    if (!jokeId || reacted) return;
+    setReacted(type);
+    try {
+      await fetch("/api/react", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jokeId, reaction: type }),
+      });
+      toast.success("Reacted! 😂");
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   return (
@@ -28,7 +45,6 @@ export default function JokeCard({ content, language, mood }: Props) {
       transition={{ duration: 0.3 }}
       className="group relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-5 shadow-xl backdrop-blur transition hover:border-violet-500/50 hover:shadow-violet-900/20"
     >
-      {/* subtle gradient glow */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-fuchsia-500/5 opacity-0 transition group-hover:opacity-100" />
 
       <div className="relative">
@@ -49,6 +65,42 @@ export default function JokeCard({ content, language, mood }: Props) {
           </div>
 
           <div className="flex gap-3">
+            {jokeId && (
+              <button
+                type="button"
+                onClick={() => react("laugh")}
+                disabled={!!reacted}
+                className={`text-xs transition ${
+                  reacted === "laugh" ? "opacity-50" : "hover:scale-125"
+                }`}
+              >
+                😂
+              </button>
+            )}
+            {jokeId && (
+              <button
+                type="button"
+                onClick={() => react("fire")}
+                disabled={!!reacted}
+                className={`text-xs transition ${
+                  reacted === "fire" ? "opacity-50" : "hover:scale-125"
+                }`}
+              >
+                🔥
+              </button>
+            )}
+            {jokeId && (
+              <button
+                type="button"
+                onClick={() => react("skull")}
+                disabled={!!reacted}
+                className={`text-xs transition ${
+                  reacted === "skull" ? "opacity-50" : "hover:scale-125"
+                }`}
+              >
+                💀
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setShowShare(!showShare)}

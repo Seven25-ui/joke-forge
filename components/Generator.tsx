@@ -12,7 +12,7 @@ const MOODS = ["corny", "hugot", "programming", "office", "dark-safe"] as const;
 export default function Generator() {
   const [language, setLanguage] = useState<string>("bisaya");
   const [mood, setMood] = useState<string>("corny");
-  const [jokes, setJokes] = useState<string[]>([]);
+  const [jokes, setJokes] = useState<Joke[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,9 +28,7 @@ export default function Generator() {
       });
       if (!res.ok) throw new Error("API error");
       const data = await res.json();
-      setJokes(
-        data.jokes?.map((j: Joke | { content: string }) => j.content) ?? []
-      );
+      setJokes(data.jokes ?? []);
       toast.success("Jokes generated! 🔥");
     } catch (err) {
       console.error(err);
@@ -43,7 +41,6 @@ export default function Generator() {
 
   return (
     <div className="space-y-6 rounded-3xl border border-zinc-800/80 bg-zinc-900/40 p-6 backdrop-blur">
-      {/* Language */}
       <div>
         <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Language
@@ -66,7 +63,6 @@ export default function Generator() {
         </div>
       </div>
 
-      {/* Mood */}
       <div>
         <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Mood
@@ -74,7 +70,6 @@ export default function Generator() {
         <MoodSelector moods={MOODS} selected={mood} onSelect={setMood} />
       </div>
 
-      {/* Button */}
       <motion.button
         type="button"
         onClick={generate}
@@ -83,7 +78,7 @@ export default function Generator() {
         whileTap={{ scale: 0.98 }}
         className="w-full rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-[length:200%_100%] py-3.5 font-semibold text-white shadow-lg shadow-violet-600/30 transition-all hover:bg-[position:100%_0] disabled:opacity-50"
       >
-        {loading ? "Nag-isip pa ang AI... 🤔" : "Generate Jokes 🔥"}
+        {loading ? "Generating jokes... ✨" : "Generate Jokes 🔥"}
       </motion.button>
 
       {error && (
@@ -92,12 +87,39 @@ export default function Generator() {
         </p>
       )}
 
-      {/* Jokes */}
-      <div className="space-y-4">
-        {jokes.map((j, i) => (
-          <JokeCard key={i} content={j} language={language} mood={mood} />
-        ))}
-      </div>
+      {loading && (
+        <div className="space-y-4">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="h-32 animate-pulse rounded-2xl border border-zinc-700 bg-zinc-800/80"
+            >
+              <div className="space-y-3 p-5">
+                <div className="h-4 w-3/4 rounded bg-zinc-700" />
+                <div className="h-4 w-1/2 rounded bg-zinc-700" />
+                <div className="mt-4 flex gap-2">
+                  <div className="h-6 w-16 rounded-full bg-zinc-700" />
+                  <div className="h-6 w-20 rounded-full bg-zinc-700" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!loading && (
+        <div className="space-y-4">
+          {jokes.map((j) => (
+            <JokeCard
+              key={j.id}
+              content={j.content}
+              language={j.language}
+              mood={j.mood}
+              jokeId={j.id}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

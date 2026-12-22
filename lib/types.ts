@@ -10,6 +10,9 @@ export interface Joke {
   elo: number;
   votes_up: number;
   votes_down: number;
+  reactions_laugh?: number;
+  reactions_fire?: number;
+  reactions_skull?: number;
   created_at: string;
 }
 
