@@ -3,25 +3,42 @@ import Generator from "@/components/Generator";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gradient-to-b from-zinc-950 to-zinc-900 p-6 text-zinc-100">
-      <div className="mx-auto max-w-2xl">
+    <main className="relative min-h-screen overflow-hidden bg-zinc-950 text-zinc-100">
+      {/* Background glow */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-violet-600/20 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-fuchsia-600/10 blur-3xl" />
+      </div>
+
+      <div className="relative mx-auto max-w-2xl p-6">
         {/* Nav */}
-        <nav className="mb-8 flex items-center justify-between text-sm">
+        <nav className="mb-10 flex items-center justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/50 px-4 py-3 backdrop-blur">
           <span className="font-bold text-violet-400">JokeForge 🎭</span>
-          <div className="flex gap-4">
-            <Link href="/battle" className="text-zinc-400 hover:text-white">
+          <div className="flex gap-4 text-sm">
+            <Link href="/battle" className="text-zinc-400 transition hover:text-white">
               Battle ⚔️
             </Link>
-            <Link href="/leaderboard" className="text-zinc-400 hover:text-white">
+            <Link href="/leaderboard" className="text-zinc-400 transition hover:text-white">
               Leaderboard 🏆
             </Link>
           </div>
         </nav>
 
-        <h1 className="mb-2 text-4xl font-bold">JokeForge 🎭</h1>
-        <p className="mb-8 text-zinc-400">
-          AI-powered Pinoy jokes. Bisaya, Tagalog, English.
-        </p>
+        {/* Hero */}
+        <div className="mb-8 text-center">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1 text-xs font-medium text-violet-300">
+            ✨ AI-Powered · Bisaya · Tagalog · English
+          </div>
+          <h1 className="text-5xl font-extrabold tracking-tight">
+            <span className="bg-gradient-to-r from-white via-violet-200 to-violet-400 bg-clip-text text-transparent">
+              JokeForge
+            </span>{" "}
+            <span className="drop-shadow-[0_0_15px_rgba(168,85,247,0.5)]">🎭</span>
+          </h1>
+          <p className="mt-3 text-zinc-400">
+            Generate original Pinoy jokes in seconds — powered by AI.
+          </p>
+        </div>
 
         <Generator />
       </div>

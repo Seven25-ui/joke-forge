@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 
 interface Joke {
   id: string;
@@ -10,18 +12,17 @@ interface Joke {
 export default function BattlePage() {
   const [jokes, setJokes] = useState<Joke[]>([]);
   const [loading, setLoading] = useState(true);
-  const [msg, setMsg] = useState("");
+  const [voting, setVoting] = useState(false);
 
   async function load() {
     setLoading(true);
-    setMsg("");
     try {
       const res = await fetch("/api/battle");
       const data = await res.json();
       setJokes(data.jokes ?? []);
     } catch (err) {
       console.error(err);
-      setMsg("Wala makaload og battle.");
+      toast.error("Wala makaload og battle 😢");
     } finally {
       setLoading(false);
     }
@@ -32,8 +33,8 @@ export default function BattlePage() {
   }, []);
 
   async function vote(winnerId: string, loserId: string) {
-    if (!winnerId || !loserId) return;
-    setMsg("Voting...");
+    if (!winnerId || !loserId || voting) return;
+    setVoting(true);
     try {
       await fetch("/api/vote", {
         method: "POST",
@@ -44,42 +45,67 @@ export default function BattlePage() {
           voterFingerprint: crypto.randomUUID(),
         }),
       });
-      setMsg("Voted! Next battle...");
-      setTimeout(load, 800);
+      toast.success("Voted! Elo updated ⚔️");
+      setTimeout(() => {
+        load();
+        setVoting(false);
+      }, 800);
     } catch (err) {
       console.error(err);
-      setMsg("Vote failed.");
+      toast.error("Vote failed 😢");
+      setVoting(false);
     }
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-zinc-950 to-zinc-900 p-6 text-zinc-100">
-      <div className="mx-auto max-w-3xl">
-        <nav className="mb-8 flex items-center justify-between text-sm">
+    <main className="relative min-h-screen overflow-hidden bg-zinc-950 text-zinc-100">
+      {/* Background glow */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-violet-600/20 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-fuchsia-600/10 blur-3xl" />
+      </div>
+
+      <div className="relative mx-auto max-w-3xl p-6">
+        {/* Nav */}
+        <nav className="mb-10 flex items-center justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/50 px-4 py-3 backdrop-blur">
           <Link href="/" className="font-bold text-violet-400">
             JokeForge 🎭
           </Link>
-          <div className="flex gap-4">
-            <Link href="/" className="text-zinc-400 hover:text-white">
+          <div className="flex gap-4 text-sm">
+            <Link href="/" className="text-zinc-400 transition hover:text-white">
               Generator
             </Link>
-            <Link href="/leaderboard" className="text-zinc-400 hover:text-white">
+            <Link href="/leaderboard" className="text-zinc-400 transition hover:text-white">
               Leaderboard 🏆
             </Link>
           </div>
         </nav>
 
-        <h1 className="mb-2 text-3xl font-bold">Joke Battle ⚔️</h1>
-        <p className="mb-6 text-sm text-zinc-400">
-          Tap the funnier joke — Elo updates live.
-        </p>
+        {/* Header */}
+        <div className="mb-8 text-center">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1 text-xs font-medium text-violet-300">
+            ⚔️ Tap to vote · Elo updates live
+          </div>
+          <h1 className="text-4xl font-extrabold tracking-tight">
+            <span className="bg-gradient-to-r from-white via-violet-200 to-violet-400 bg-clip-text text-transparent">
+              Joke Battle
+            </span>{" "}
+            ⚔️
+          </h1>
+        </div>
 
-        {msg && <p className="mb-4 text-sm text-violet-400">{msg}</p>}
-
+        {/* Content */}
         {loading ? (
-          <p className="text-zinc-400">Loading battle... ⚔️</p>
+          <div className="grid gap-4 md:grid-cols-2">
+            {[0, 1].map((i) => (
+              <div
+                key={i}
+                className="h-40 animate-pulse rounded-2xl border border-zinc-800 bg-zinc-900/60"
+              />
+            ))}
+          </div>
         ) : jokes.length < 2 ? (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-6 text-center">
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center backdrop-blur">
             <p className="text-zinc-400">
               Kulang pa ang jokes sa pool. Generate sa{" "}
               <Link href="/" className="text-violet-400 underline">
@@ -89,21 +115,37 @@ export default function BattlePage() {
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {jokes.map((j) => {
-              const other = jokes.find((x) => x.id !== j.id);
-              return (
-                <button
-                  key={j.id}
-                  type="button"
-                  onClick={() => vote(j.id, other?.id ?? "")}
-                  className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 text-left text-zinc-100 transition hover:border-violet-500 hover:bg-zinc-900"
-                >
-                  {j.content}
-                </button>
-              );
-            })}
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={jokes.map((j) => j.id).join("-")}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+              className="grid gap-4 md:grid-cols-2"
+            >
+              {jokes.map((j) => {
+                const other = jokes.find((x) => x.id !== j.id);
+                return (
+                  <motion.button
+                    key={j.id}
+                    type="button"
+                    disabled={voting}
+                    whileHover={{ scale: 1.02, y: -4 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => vote(j.id, other?.id ?? "")}
+                    className="group relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-6 text-left text-zinc-100 shadow-xl backdrop-blur transition hover:border-violet-500/60 hover:shadow-violet-900/30 disabled:opacity-50"
+                  >
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-fuchsia-500/5 opacity-0 transition group-hover:opacity-100" />
+                    <p className="relative text-lg leading-relaxed">{j.content}</p>
+                    <p className="relative mt-4 text-xs font-medium text-violet-400 opacity-0 transition group-hover:opacity-100">
+                      Vote this → 🏆
+                    </p>
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
         )}
       </div>
     </main>

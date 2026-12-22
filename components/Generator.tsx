@@ -42,10 +42,10 @@ export default function Generator() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Language selector */}
+    <div className="space-y-6 rounded-3xl border border-zinc-800/80 bg-zinc-900/40 p-6 backdrop-blur">
+      {/* Language */}
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Language
         </p>
         <div className="flex flex-wrap gap-2">
@@ -56,8 +56,8 @@ export default function Generator() {
               onClick={() => setLanguage(l)}
               className={`rounded-full px-4 py-2 text-sm font-medium transition ${
                 language === l
-                  ? "bg-violet-600 text-white shadow-md shadow-violet-600/30"
-                  : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                  ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/30"
+                  : "bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700"
               }`}
             >
               {l}
@@ -66,29 +66,28 @@ export default function Generator() {
         </div>
       </div>
 
-      {/* Mood selector */}
+      {/* Mood */}
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Mood
         </p>
         <MoodSelector moods={MOODS} selected={mood} onSelect={setMood} />
       </div>
 
-      {/* Generate button */}
+      {/* Button */}
       <motion.button
         type="button"
         onClick={generate}
         disabled={loading}
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
-        className="w-full rounded-xl bg-violet-600 py-3 font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
+        className="w-full rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-[length:200%_100%] py-3.5 font-semibold text-white shadow-lg shadow-violet-600/30 transition-all hover:bg-[position:100%_0] disabled:opacity-50"
       >
         {loading ? "Nag-isip pa ang AI... 🤔" : "Generate Jokes 🔥"}
       </motion.button>
 
-      {/* Error */}
       {error && (
-        <p className="rounded-lg bg-red-950/50 px-4 py-2 text-sm text-red-400">
+        <p className="rounded-xl border border-red-900/50 bg-red-950/40 px-4 py-3 text-sm text-red-300">
           {error}
         </p>
       )}
