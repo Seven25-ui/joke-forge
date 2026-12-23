@@ -13,31 +13,46 @@ async function LeaderboardList() {
 
   if (!jokes || jokes.length === 0) {
     return (
-      <p className="text-zinc-400">
-        Wala pa&apos;y jokes. Generate sa{" "}
-        <Link href="/" className="text-violet-400 underline">
-          home page
-        </Link>{" "}
-        una.
-      </p>
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center backdrop-blur">
+        <p className="text-zinc-400">
+          Wala pa&apos;y jokes. Generate sa{" "}
+          <Link href="/" className="text-violet-400 underline">
+            home page
+          </Link>{" "}
+          una.
+        </p>
+      </div>
     );
   }
+
+  const medals = ["🥇", "🥈", "🥉"];
 
   return (
     <ol className="space-y-3">
       {jokes.map((j, i) => (
         <li
           key={j.id}
-          className="flex items-start gap-4 rounded-xl border border-zinc-800 bg-zinc-900/70 p-4"
+          className="group relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-5 shadow-xl backdrop-blur transition hover:border-violet-500/50 hover:shadow-violet-900/20"
         >
-          <span className="text-lg font-bold text-violet-400">
-            #{i + 1}
-          </span>
-          <div>
-            <p className="text-zinc-100">{j.content}</p>
-            <p className="mt-1 text-xs text-zinc-500">
-              {j.language} · {j.mood} · Elo {j.elo}
-            </p>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-fuchsia-500/5 opacity-0 transition group-hover:opacity-100" />
+          <div className="relative flex items-start gap-4">
+            <span className="w-10 shrink-0 text-lg font-bold text-violet-400">
+              {i < 3 ? medals[i] : `#${i + 1}`}
+            </span>
+            <div className="flex-1">
+              <p className="leading-relaxed text-zinc-100">{j.content}</p>
+              <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                <span className="rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1 text-violet-300">
+                  {j.language}
+                </span>
+                <span className="rounded-full border border-fuchsia-500/20 bg-fuchsia-500/10 px-3 py-1 text-fuchsia-300">
+                  {j.mood}
+                </span>
+                <span className="rounded-full bg-zinc-800 px-3 py-1 text-zinc-400">
+                  Elo {j.elo}
+                </span>
+              </div>
+            </div>
           </div>
         </li>
       ))}
@@ -47,28 +62,54 @@ async function LeaderboardList() {
 
 export default function LeaderboardPage() {
   return (
-    <main className="min-h-screen bg-gradient-to-b from-zinc-950 to-zinc-900 p-6 text-zinc-100">
-      <div className="mx-auto max-w-2xl">
-        <nav className="mb-8 flex items-center justify-between text-sm">
+    <main className="relative min-h-screen overflow-hidden bg-zinc-950 text-zinc-100">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-violet-600/20 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-fuchsia-600/10 blur-3xl" />
+      </div>
+
+      <div className="relative mx-auto max-w-2xl p-6">
+        <nav className="mb-10 flex items-center justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/50 px-4 py-3 backdrop-blur">
           <Link href="/" className="font-bold text-violet-400">
             JokeForge 🎭
           </Link>
-          <div className="flex gap-4">
-            <Link href="/" className="text-zinc-400 hover:text-white">
+          <div className="flex gap-4 text-sm">
+            <Link href="/" className="text-zinc-400 transition hover:text-white">
               Generator
             </Link>
-            <Link href="/battle" className="text-zinc-400 hover:text-white">
+            <Link href="/battle" className="text-zinc-400 transition hover:text-white">
               Battle ⚔️
+            </Link>
+            <Link href="/saved" className="text-zinc-400 transition hover:text-white">
+              Saved 💾
             </Link>
           </div>
         </nav>
 
-        <h1 className="mb-2 text-3xl font-bold">Leaderboard 🏆</h1>
-        <p className="mb-6 text-sm text-zinc-400">
-          Top jokes ranked by Elo.
-        </p>
+        <div className="mb-8 text-center">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1 text-xs font-medium text-violet-300">
+            🏆 Top jokes ranked by Elo
+          </div>
+          <h1 className="text-4xl font-extrabold tracking-tight">
+            <span className="bg-gradient-to-r from-white via-violet-200 to-violet-400 bg-clip-text text-transparent">
+              Leaderboard
+            </span>{" "}
+            🏆
+          </h1>
+        </div>
 
-        <Suspense fallback={<p className="text-zinc-500">Loading leaderboard... ⏳</p>}>
+        <Suspense
+          fallback={
+            <div className="space-y-3">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-28 animate-pulse rounded-2xl border border-zinc-700 bg-zinc-800/80"
+                />
+              ))}
+            </div>
+          }
+        >
           <LeaderboardList />
         </Suspense>
       </div>

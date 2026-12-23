@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import ShareCard from "./ShareCard";
+import { isFavorite, toggleFavorite } from "@/lib/favorites";
 
 interface Props {
   content: string;
@@ -15,6 +16,11 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
   const [copied, setCopied] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [reacted, setReacted] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (jokeId) setSaved(isFavorite(jokeId));
+  }, [jokeId]);
 
   async function copy() {
     await navigator.clipboard.writeText(content);
@@ -36,6 +42,19 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
     } catch (err) {
       console.error(err);
     }
+  }
+
+  function toggleSave() {
+    if (!jokeId) return;
+    const nowSaved = toggleFavorite({
+      id: jokeId,
+      content,
+      language,
+      mood,
+      savedAt: Date.now(),
+    });
+    setSaved(nowSaved);
+    toast.success(nowSaved ? "Saved! 💾" : "Removed from saved");
   }
 
   return (
@@ -99,6 +118,15 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
                 }`}
               >
                 💀
+              </button>
+            )}
+            {jokeId && (
+              <button
+                type="button"
+                onClick={toggleSave}
+                className="text-xs font-medium text-violet-400 transition hover:text-violet-300"
+              >
+                {saved ? "Saved 💾" : "Save 💾"}
               </button>
             )}
             <button

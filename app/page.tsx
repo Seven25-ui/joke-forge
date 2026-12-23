@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import Generator from "@/components/Generator";
 import { supabase } from "@/lib/supabase";
 
@@ -26,6 +26,9 @@ export default async function Home() {
           <div className="flex gap-4 text-sm">
             <Link href="/battle" className="text-zinc-400 transition hover:text-white">
               Battle ⚔️
+            </Link>
+            <Link href="/saved" className="text-zinc-400 transition hover:text-white">
+              Saved 💾
             </Link>
             <Link href="/leaderboard" className="text-zinc-400 transition hover:text-white">
               Leaderboard 🏆
