@@ -4,11 +4,15 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import ShareCard from "./ShareCard";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
+import { MOOD_THEMES } from "@/lib/moodTheme";
+import { playPop, speak } from "@/lib/sound";
+import type { Mood } from "@/lib/types";
+import Mascot from "./Mascot";
 
 interface Props {
   content: string;
   language?: string;
-  mood?: string;
+  mood?: Mood;
   jokeId?: string;
 }
 
@@ -17,6 +21,9 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
   const [showShare, setShowShare] = useState(false);
   const [reacted, setReacted] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+
+  const theme = mood ? MOOD_THEMES[mood] : null;
 
   useEffect(() => {
     if (jokeId) setSaved(isFavorite(jokeId));
@@ -32,6 +39,7 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
   async function react(type: "laugh" | "fire" | "skull") {
     if (!jokeId || reacted) return;
     setReacted(type);
+    playPop();
     try {
       await fetch("/api/react", {
         method: "POST",
@@ -54,7 +62,20 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
       savedAt: Date.now(),
     });
     setSaved(nowSaved);
+    playPop();
     toast.success(nowSaved ? "Saved! 💾" : "Removed from saved");
+  }
+
+  function listen() {
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    setSpeaking(true);
+    speak(content);
+    // reset after speech ends (rough estimate)
+    setTimeout(() => setSpeaking(false), content.length * 80);
   }
 
   function shareUrl(platform: "facebook" | "twitter" | "whatsapp" | "telegram") {
@@ -74,12 +95,22 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="group relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-5 shadow-xl backdrop-blur transition hover:border-violet-500/50 hover:shadow-violet-900/20"
+      className={`group relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-5 shadow-xl backdrop-blur transition ${
+        theme?.cardBorder ?? "hover:border-violet-500/50"
+      } hover:shadow-violet-900/20`}
     >
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-fuchsia-500/5 opacity-0 transition group-hover:opacity-100" />
+      {/* Dynamic mood glow */}
+      <div
+        className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${
+          theme?.gradient ?? "from-violet-500/5 via-transparent to-fuchsia-500/5"
+        } opacity-0 transition group-hover:opacity-100`}
+      />
 
       <div className="relative">
-        <p className="text-lg leading-relaxed text-zinc-100">{content}</p>
+        <div className="flex items-start gap-3">
+          {mood && <Mascot mood={mood} size="sm" />}
+          <p className="flex-1 text-lg leading-relaxed text-zinc-100">{content}</p>
+        </div>
 
         <div className="mt-4 flex items-center justify-between">
           <div className="flex flex-wrap gap-2 text-xs">
@@ -88,9 +119,9 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
                 {language}
               </span>
             )}
-            {mood && (
-              <span className="rounded-full border border-fuchsia-500/20 bg-fuchsia-500/10 px-3 py-1 text-fuchsia-300">
-                {mood}
+            {mood && theme && (
+              <span className={`rounded-full border px-3 py-1 ${theme.badge}`}>
+                {theme.label}
               </span>
             )}
           </div>
@@ -143,6 +174,13 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
             )}
             <button
               type="button"
+              onClick={listen}
+              className="text-xs font-medium text-violet-400 transition hover:text-violet-300"
+            >
+              {speaking ? "Stop 🔊" : "Listen 🔊"}
+            </button>
+            <button
+              type="button"
               onClick={() => setShowShare(!showShare)}
               className="text-xs font-medium text-violet-400 transition hover:text-violet-300"
             >
@@ -160,14 +198,12 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
 
         {showShare && (
           <div className="mt-4 space-y-4 border-t border-zinc-800 pt-4">
-            {/* Share Card Preview */}
             <ShareCard
               content={content}
               language={language ?? "english"}
               mood={mood ?? "corny"}
             />
 
-            {/* Social Share Buttons */}
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
                 Share via

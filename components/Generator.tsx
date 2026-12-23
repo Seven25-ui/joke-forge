@@ -4,22 +4,28 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import JokeCard from "./JokeCard";
 import MoodSelector from "./MoodSelector";
-import type { Joke } from "@/lib/types";
+import Mascot from "./Mascot";
+import { MOOD_THEMES } from "@/lib/moodTheme";
+import { playDrumRoll } from "@/lib/sound";
+import type { Joke, Mood } from "@/lib/types";
 
 const LANGUAGES = ["bisaya", "tagalog", "english"] as const;
 const MOODS = ["corny", "hugot", "programming", "office", "dark-safe"] as const;
 
 export default function Generator() {
   const [language, setLanguage] = useState<string>("bisaya");
-  const [mood, setMood] = useState<string>("corny");
+  const [mood, setMood] = useState<Mood>("corny");
   const [jokes, setJokes] = useState<Joke[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const theme = MOOD_THEMES[mood];
 
   async function generate() {
     setLoading(true);
     setError(null);
     setJokes([]);
+    playDrumRoll();
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
@@ -40,7 +46,24 @@ export default function Generator() {
   }
 
   return (
-    <div className="space-y-6 rounded-3xl border border-zinc-800/80 bg-zinc-900/40 p-6 backdrop-blur">
+    <div
+      className={`space-y-6 rounded-3xl border border-zinc-800/80 bg-zinc-900/40 p-6 backdrop-blur transition-colors ${
+        theme?.glow ? `shadow-lg ${theme.glow}` : ""
+      }`}
+    >
+      {/* Mascot + Mood indicator */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Mascot mood={mood} size="md" />
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+              Current mood
+            </p>
+            <p className="text-lg font-bold text-zinc-100">{theme?.label ?? mood}</p>
+          </div>
+        </div>
+      </div>
+
       <div>
         <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Language
@@ -67,7 +90,7 @@ export default function Generator() {
         <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Mood
         </p>
-        <MoodSelector moods={MOODS} selected={mood} onSelect={setMood} />
+        <MoodSelector moods={MOODS} selected={mood} onSelect={(m) => setMood(m as Mood)} />
       </div>
 
       <motion.button
@@ -114,7 +137,7 @@ export default function Generator() {
               key={j.id}
               content={j.content}
               language={j.language}
-              mood={j.mood}
+              mood={j.mood as Mood}
               jokeId={j.id}
             />
           ))}

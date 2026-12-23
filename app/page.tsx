@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import Generator from "@/components/Generator";
+import TrendingFeed from "@/components/TrendingFeed";
 import { supabase } from "@/lib/supabase";
 
 export const instant = false;
@@ -72,6 +73,8 @@ export default async function Home() {
             </div>
           </div>
         )}
+
+        <TrendingFeed />
 
         <Generator />
 
