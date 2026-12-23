@@ -22,15 +22,21 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
   const [reacted, setReacted] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [remixing, setRemixing] = useState(false);
+  const [displayContent, setDisplayContent] = useState(content);
 
   const theme = mood ? MOOD_THEMES[mood] : null;
+
+  useEffect(() => {
+    setDisplayContent(content);
+  }, [content]);
 
   useEffect(() => {
     if (jokeId) setSaved(isFavorite(jokeId));
   }, [jokeId]);
 
   async function copy() {
-    await navigator.clipboard.writeText(content);
+    await navigator.clipboard.writeText(displayContent);
     setCopied(true);
     toast.success("Copied to clipboard! 📋");
     setTimeout(() => setCopied(false), 1500);
@@ -56,7 +62,7 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
     if (!jokeId) return;
     const nowSaved = toggleFavorite({
       id: jokeId,
-      content,
+      content: displayContent,
       language,
       mood,
       savedAt: Date.now(),
@@ -73,14 +79,39 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
       return;
     }
     setSpeaking(true);
-    speak(content);
-    // reset after speech ends (rough estimate)
-    setTimeout(() => setSpeaking(false), content.length * 80);
+    speak(displayContent);
+    setTimeout(() => setSpeaking(false), displayContent.length * 80);
+  }
+
+  async function remix() {
+    if (remixing) return;
+    setRemixing(true);
+    try {
+      const res = await fetch("/api/remix", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jokeId,
+          content: displayContent,
+          language,
+          mood,
+        }),
+      });
+      if (!res.ok) throw new Error("Remix failed");
+      const data = await res.json();
+      setDisplayContent(data.joke);
+      toast.success("Remixed! 🔄");
+    } catch (err) {
+      console.error(err);
+      toast.error("Remix failed 😢");
+    } finally {
+      setRemixing(false);
+    }
   }
 
   function shareUrl(platform: "facebook" | "twitter" | "whatsapp" | "telegram") {
     const url = encodeURIComponent("https://joke-forge.vercel.app");
-    const text = encodeURIComponent(`"${content}" — JokeForge 🎭`);
+    const text = encodeURIComponent(`"${displayContent}" — JokeForge 🎭`);
     const map = {
       facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`,
       twitter: `https://twitter.com/intent/tweet?text=${text}&url=${url}`,
@@ -99,7 +130,6 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
         theme?.cardBorder ?? "hover:border-violet-500/50"
       } hover:shadow-violet-900/20`}
     >
-      {/* Dynamic mood glow */}
       <div
         className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${
           theme?.gradient ?? "from-violet-500/5 via-transparent to-fuchsia-500/5"
@@ -109,7 +139,9 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
       <div className="relative">
         <div className="flex items-start gap-3">
           {mood && <Mascot mood={mood} size="sm" />}
-          <p className="flex-1 text-lg leading-relaxed text-zinc-100">{content}</p>
+          <p className="flex-1 text-lg leading-relaxed text-zinc-100">
+            {displayContent}
+          </p>
         </div>
 
         <div className="mt-4 flex items-center justify-between">
@@ -174,6 +206,14 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
             )}
             <button
               type="button"
+              onClick={remix}
+              disabled={remixing}
+              className="text-xs font-medium text-violet-400 transition hover:text-violet-300 disabled:opacity-50"
+            >
+              {remixing ? "Remixing... 🔄" : "Remix 🔄"}
+            </button>
+            <button
+              type="button"
               onClick={listen}
               className="text-xs font-medium text-violet-400 transition hover:text-violet-300"
             >
@@ -199,7 +239,7 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
         {showShare && (
           <div className="mt-4 space-y-4 border-t border-zinc-800 pt-4">
             <ShareCard
-              content={content}
+              content={displayContent}
               language={language ?? "english"}
               mood={mood ?? "corny"}
             />
