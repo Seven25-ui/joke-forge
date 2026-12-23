@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import LeaderboardFilters from "@/components/LeaderboardFilters";
+import UserButton from "@/components/UserButton";
 
 export const instant = false;
 
@@ -93,7 +94,7 @@ export default async function LeaderboardPage({ searchParams }: Props) {
           <Link href="/" className="font-bold text-violet-400">
             JokeForge 🎭
           </Link>
-          <div className="flex gap-4 text-sm">
+          <div className="flex items-center gap-4 text-sm">
             <Link href="/" className="text-zinc-400 transition hover:text-white">
               Generator
             </Link>
@@ -103,6 +104,7 @@ export default async function LeaderboardPage({ searchParams }: Props) {
             <Link href="/saved" className="text-zinc-400 transition hover:text-white">
               Saved 💾
             </Link>
+            <UserButton />
           </div>
         </nav>
 

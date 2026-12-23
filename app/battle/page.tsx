@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
+import UserButton from "@/components/UserButton";
 
 interface Joke {
   id: string;
@@ -69,7 +70,7 @@ export default function BattlePage() {
           <Link href="/" className="font-bold text-violet-400">
             JokeForge 🎭
           </Link>
-          <div className="flex gap-4 text-sm">
+          <div className="flex items-center gap-4 text-sm">
             <Link href="/" className="text-zinc-400 transition hover:text-white">
               Generator
             </Link>
@@ -79,6 +80,7 @@ export default function BattlePage() {
             <Link href="/leaderboard" className="text-zinc-400 transition hover:text-white">
               Leaderboard 🏆
             </Link>
+            <UserButton />
           </div>
         </nav>
 

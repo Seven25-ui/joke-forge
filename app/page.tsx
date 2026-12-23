@@ -2,6 +2,7 @@
 import Generator from "@/components/Generator";
 import TrendingFeed from "@/components/TrendingFeed";
 import Stats from "@/components/Stats";
+import UserButton from "@/components/UserButton";
 import { supabase } from "@/lib/supabase";
 
 export const instant = false;
@@ -25,7 +26,7 @@ export default async function Home() {
       <div className="relative mx-auto max-w-2xl p-6">
         <nav className="mb-10 flex items-center justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/50 px-4 py-3 backdrop-blur">
           <span className="font-bold text-violet-400">JokeForge 🎭</span>
-          <div className="flex gap-4 text-sm">
+          <div className="flex items-center gap-4 text-sm">
             <Link href="/battle" className="text-zinc-400 transition hover:text-white">
               Battle ⚔️
             </Link>
@@ -35,6 +36,7 @@ export default async function Home() {
             <Link href="/leaderboard" className="text-zinc-400 transition hover:text-white">
               Leaderboard 🏆
             </Link>
+            <UserButton />
           </div>
         </nav>
 
