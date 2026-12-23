@@ -1,23 +1,39 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
+import LeaderboardFilters from "@/components/LeaderboardFilters";
 
 export const instant = false;
 
-async function LeaderboardList() {
-  const { data: jokes } = await supabase
+interface Props {
+  searchParams: Promise<{ language?: string; mood?: string }>;
+}
+
+async function LeaderboardList({
+  language,
+  mood,
+}: {
+  language?: string;
+  mood?: string;
+}) {
+  let query = supabase
     .from("jokes")
     .select("id, content, language, mood, elo")
     .order("elo", { ascending: false })
     .limit(50);
 
+  if (language) query = query.eq("language", language);
+  if (mood) query = query.eq("mood", mood);
+
+  const { data: jokes } = await query;
+
   if (!jokes || jokes.length === 0) {
     return (
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center backdrop-blur">
         <p className="text-zinc-400">
-          Wala pa&apos;y jokes. Generate sa{" "}
+          Wala pa&apos;y jokes nga mo-match sa filter. Sulayi og usab o{" "}
           <Link href="/" className="text-violet-400 underline">
-            home page
+            generate
           </Link>{" "}
           una.
         </p>
@@ -60,7 +76,11 @@ async function LeaderboardList() {
   );
 }
 
-export default function LeaderboardPage() {
+export default async function LeaderboardPage({ searchParams }: Props) {
+  const params = await searchParams;
+  const language = params.language;
+  const mood = params.mood;
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-zinc-950 text-zinc-100">
       <div className="pointer-events-none absolute inset-0">
@@ -98,6 +118,8 @@ export default function LeaderboardPage() {
           </h1>
         </div>
 
+        <LeaderboardFilters language={language} mood={mood} />
+
         <Suspense
           fallback={
             <div className="space-y-3">
@@ -110,7 +132,7 @@ export default function LeaderboardPage() {
             </div>
           }
         >
-          <LeaderboardList />
+          <LeaderboardList language={language} mood={mood} />
         </Suspense>
       </div>
     </main>
