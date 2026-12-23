@@ -57,6 +57,18 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
     toast.success(nowSaved ? "Saved! 💾" : "Removed from saved");
   }
 
+  function shareUrl(platform: "facebook" | "twitter" | "whatsapp" | "telegram") {
+    const url = encodeURIComponent("https://joke-forge.vercel.app");
+    const text = encodeURIComponent(`"${content}" — JokeForge 🎭`);
+    const map = {
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`,
+      twitter: `https://twitter.com/intent/tweet?text=${text}&url=${url}`,
+      whatsapp: `https://wa.me/?text=${text}%20${url}`,
+      telegram: `https://t.me/share/url?url=${url}&text=${text}`,
+    };
+    window.open(map[platform], "_blank", "noopener,noreferrer");
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -83,7 +95,7 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
             )}
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             {jokeId && (
               <button
                 type="button"
@@ -147,12 +159,50 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
         </div>
 
         {showShare && (
-          <div className="mt-4 border-t border-zinc-800 pt-4">
+          <div className="mt-4 space-y-4 border-t border-zinc-800 pt-4">
+            {/* Share Card Preview */}
             <ShareCard
               content={content}
               language={language ?? "english"}
               mood={mood ?? "corny"}
             />
+
+            {/* Social Share Buttons */}
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+                Share via
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => shareUrl("facebook")}
+                  className="rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-xs font-medium text-blue-300 transition hover:bg-blue-500/20"
+                >
+                  Facebook
+                </button>
+                <button
+                  type="button"
+                  onClick={() => shareUrl("twitter")}
+                  className="rounded-full border border-zinc-500/30 bg-zinc-500/10 px-4 py-2 text-xs font-medium text-zinc-300 transition hover:bg-zinc-500/20"
+                >
+                  X / Twitter
+                </button>
+                <button
+                  type="button"
+                  onClick={() => shareUrl("whatsapp")}
+                  className="rounded-full border border-green-500/30 bg-green-500/10 px-4 py-2 text-xs font-medium text-green-300 transition hover:bg-green-500/20"
+                >
+                  WhatsApp
+                </button>
+                <button
+                  type="button"
+                  onClick={() => shareUrl("telegram")}
+                  className="rounded-full border border-sky-500/30 bg-sky-500/10 px-4 py-2 text-xs font-medium text-sky-300 transition hover:bg-sky-500/20"
+                >
+                  Telegram
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>
