@@ -1,7 +1,18 @@
 import Link from "next/link";
 import Generator from "@/components/Generator";
+import { supabase } from "@/lib/supabase";
 
-export default function Home() {
+export const instant = false;
+
+export default async function Home() {
+  const { data: topJokes } = await supabase
+    .from("jokes")
+    .select("id, content, language, mood, elo")
+    .order("elo", { ascending: false })
+    .limit(1);
+
+  const jokeOfTheDay = topJokes?.[0];
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-zinc-950 text-zinc-100">
       <div className="pointer-events-none absolute inset-0">
@@ -36,6 +47,28 @@ export default function Home() {
             Generate original Pinoy jokes in seconds — powered by AI.
           </p>
         </div>
+
+        {jokeOfTheDay && (
+          <div className="mb-8 rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/40 to-zinc-900/60 p-6 shadow-xl backdrop-blur">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-300">
+              🏆 Joke of the Day
+            </div>
+            <p className="text-lg leading-relaxed text-zinc-100">
+              {jokeOfTheDay.content}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2 text-xs">
+              <span className="rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1 text-violet-300">
+                {jokeOfTheDay.language}
+              </span>
+              <span className="rounded-full border border-fuchsia-500/20 bg-fuchsia-500/10 px-3 py-1 text-fuchsia-300">
+                {jokeOfTheDay.mood}
+              </span>
+              <span className="rounded-full bg-zinc-800 px-3 py-1 text-zinc-400">
+                Elo {jokeOfTheDay.elo}
+              </span>
+            </div>
+          </div>
+        )}
 
         <Generator />
 

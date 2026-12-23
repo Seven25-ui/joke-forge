@@ -92,6 +92,18 @@ export default function BattlePage() {
             </span>{" "}
             ⚔️
           </h1>
+
+          {/* New Battle button */}
+          <div className="mt-4 flex justify-center">
+            <button
+              type="button"
+              onClick={load}
+              disabled={loading || voting}
+              className="rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-2 text-xs font-medium text-violet-300 transition hover:bg-violet-500/20 disabled:opacity-50"
+            >
+              {loading ? "Loading..." : "🔄 New Battle"}
+            </button>
+          </div>
         </div>
 
         {/* Content */}
@@ -100,7 +112,7 @@ export default function BattlePage() {
             {[0, 1].map((i) => (
               <div
                 key={i}
-                className="h-40 animate-pulse rounded-2xl border border-zinc-800 bg-zinc-900/60"
+                className="h-40 animate-pulse rounded-2xl border border-zinc-700 bg-zinc-800/80"
               />
             ))}
           </div>
