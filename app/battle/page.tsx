@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import UserButton from "@/components/UserButton";
+import Footer from "@/components/Footer";
 
 interface Joke {
   id: string;
@@ -172,6 +173,8 @@ export default function BattlePage() {
             </motion.div>
           </AnimatePresence>
         )}
+
+        <Footer />
       </div>
     </main>
   );

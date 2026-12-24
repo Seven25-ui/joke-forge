@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import LeaderboardFilters from "@/components/LeaderboardFilters";
 import UserButton from "@/components/UserButton";
+import Footer from "@/components/Footer";
 
 export const instant = false;
 
@@ -149,6 +150,8 @@ export default async function LeaderboardPage({ searchParams }: Props) {
         >
           <LeaderboardList language={language} mood={mood} />
         </Suspense>
+
+        <Footer />
       </div>
     </main>
   );

@@ -3,6 +3,7 @@ import Generator from "@/components/Generator";
 import TrendingFeed from "@/components/TrendingFeed";
 import Stats from "@/components/Stats";
 import UserButton from "@/components/UserButton";
+import Footer from "@/components/Footer";
 import { supabase } from "@/lib/supabase";
 
 export const instant = false;
@@ -98,40 +99,7 @@ export default async function Home() {
 
         <Generator />
 
-        <footer className="mt-12 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 px-6 py-5 text-center text-xs text-zinc-500 backdrop-blur">
-          <p>
-            Built with 🤘 by{" "}
-            <a
-              href="https://github.com/Seven25-ui"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-violet-400 transition hover:text-violet-300"
-            >
-              Seven25-ui
-            </a>
-            {" · "}
-            <a
-              href="https://github.com/Seven25-ui/joke-forge"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition hover:text-zinc-300"
-            >
-              GitHub Repo
-            </a>
-            {" · "}
-            <a
-              href="https://joke-forge.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition hover:text-zinc-300"
-            >
-              Live Demo
-            </a>
-          </p>
-          <p className="mt-2 text-zinc-600">
-            Next.js 16 · Groq LLM · Supabase · Tailwind CSS
-          </p>
-        </footer>
+        <Footer />
       </div>
     </main>
   );

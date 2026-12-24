@@ -12,6 +12,7 @@ import {
 import { createClient } from "@/lib/supabase-browser";
 import { toast } from "sonner";
 import UserButton from "@/components/UserButton";
+import Footer from "@/components/Footer";
 
 export default function SavedPage() {
   const [list, setList] = useState<SavedJoke[]>([]);
@@ -146,6 +147,8 @@ export default function SavedPage() {
             </div>
           </AnimatePresence>
         )}
+
+        <Footer />
       </div>
     </main>
   );
