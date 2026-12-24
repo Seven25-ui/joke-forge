@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Seven25-ui", url: "https://github.com/Seven25-ui" }],
   creator: "Seven25-ui",
+  verification: {
+    google: "2fSJzvRiW2-Hl2vvu2m9E43OcXRcbycLAlkcncDEqss",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
