@@ -90,20 +90,33 @@ export default async function LeaderboardPage({ searchParams }: Props) {
       </div>
 
       <div className="relative mx-auto max-w-2xl p-6">
-        <nav className="mb-10 flex items-center justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/50 px-4 py-3 backdrop-blur">
-          <Link href="/" className="font-bold text-violet-400">
+        <nav className="mb-10 flex items-center justify-between gap-2 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 px-3 py-2.5 backdrop-blur sm:px-4 sm:py-3">
+          <Link href="/" className="shrink-0 font-bold text-violet-400">
             JokeForge 🎭
           </Link>
-          <div className="flex items-center gap-4 text-sm">
-            <Link href="/" className="text-zinc-400 transition hover:text-white">
+
+          <div className="flex items-center gap-2 text-xs sm:gap-4 sm:text-sm">
+            <Link
+              href="/"
+              className="hidden whitespace-nowrap text-zinc-400 transition hover:text-white sm:inline"
+            >
               Generator
             </Link>
-            <Link href="/battle" className="text-zinc-400 transition hover:text-white">
+            <Link
+              href="/battle"
+              className="whitespace-nowrap text-zinc-400 transition hover:text-white"
+            >
               Battle ⚔️
             </Link>
-            <Link href="/saved" className="text-zinc-400 transition hover:text-white">
+            <Link
+              href="/saved"
+              className="whitespace-nowrap text-zinc-400 transition hover:text-white"
+            >
               Saved 💾
             </Link>
+          </div>
+
+          <div className="shrink-0">
             <UserButton />
           </div>
         </nav>

@@ -28,7 +28,7 @@ export default function UserButton() {
     return (
       <Link
         href="/login"
-        className="rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-300 transition hover:bg-violet-500/20"
+        className="whitespace-nowrap rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-300 transition hover:bg-violet-500/20"
       >
         Sign in
       </Link>
@@ -36,14 +36,14 @@ export default function UserButton() {
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="hidden text-xs text-zinc-400 sm:inline">
+    <div className="flex items-center gap-1 sm:gap-2">
+      <span className="hidden max-w-[80px] truncate text-xs text-zinc-400 sm:inline">
         {user.email?.split("@")[0]}
       </span>
       <button
         type="button"
         onClick={logout}
-        className="rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs font-medium text-red-300 transition hover:bg-red-500/20"
+        className="whitespace-nowrap rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs font-medium text-red-300 transition hover:bg-red-500/20"
       >
         Logout
       </button>
