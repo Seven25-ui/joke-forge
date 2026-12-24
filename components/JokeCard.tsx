@@ -3,7 +3,14 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import ShareCard from "./ShareCard";
-import { isFavorite, toggleFavorite } from "@/lib/favorites";
+import {
+  isFavorite,
+  toggleFavorite,
+  saveFavoriteToDB,
+  removeFavoriteFromDB,
+  type SavedJoke,
+} from "@/lib/favorites";
+import { createClient } from "@/lib/supabase-browser";
 import { MOOD_THEMES } from "@/lib/moodTheme";
 import { playPop, speak } from "@/lib/sound";
 import type { Mood } from "@/lib/types";
@@ -32,7 +39,31 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
   }, [content]);
 
   useEffect(() => {
-    if (jokeId) setSaved(isFavorite(jokeId));
+    if (!jokeId) return;
+    let active = true;
+    async function check() {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!active) return;
+      if (user) {
+        try {
+          const res = await fetch("/api/favorites");
+          const data = await res.json();
+          const inDB = (data.favorites ?? []).some(
+            (f: { joke_id: string }) => f.joke_id === jokeId
+          );
+          if (active) setSaved(inDB);
+        } catch {
+          if (active) setSaved(false);
+        }
+      } else {
+        if (active) setSaved(isFavorite(jokeId));
+      }
+    }
+    check();
+    return () => {
+      active = false;
+    };
   }, [jokeId]);
 
   async function copy() {
@@ -58,18 +89,39 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
     }
   }
 
-  function toggleSave() {
+  async function toggleSave() {
     if (!jokeId) return;
-    const nowSaved = toggleFavorite({
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    const joke: SavedJoke = {
       id: jokeId,
       content: displayContent,
       language,
       mood,
       savedAt: Date.now(),
-    });
-    setSaved(nowSaved);
+    };
+
+    if (user) {
+      if (saved) {
+        const ok = await removeFavoriteFromDB(jokeId);
+        if (ok) {
+          setSaved(false);
+          toast.success("Removed from saved");
+        }
+      } else {
+        const ok = await saveFavoriteToDB(joke);
+        if (ok) {
+          setSaved(true);
+          toast.success("Saved! 💾");
+        }
+      }
+    } else {
+      const nowSaved = toggleFavorite(joke);
+      setSaved(nowSaved);
+      toast.success(nowSaved ? "Saved! 💾" : "Removed from saved");
+    }
     playPop();
-    toast.success(nowSaved ? "Saved! 💾" : "Removed from saved");
   }
 
   function listen() {

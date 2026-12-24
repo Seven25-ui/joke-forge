@@ -2,7 +2,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { getFavorites, removeFavorite, SavedJoke } from "@/lib/favorites";
+import {
+  getFavorites,
+  removeFavorite,
+  fetchFavoritesFromDB,
+  removeFavoriteFromDB,
+  type SavedJoke,
+} from "@/lib/favorites";
+import { createClient } from "@/lib/supabase-browser";
 import { toast } from "sonner";
 import UserButton from "@/components/UserButton";
 
@@ -11,12 +18,28 @@ export default function SavedPage() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    setList(getFavorites());
-    setLoaded(true);
+    async function load() {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const dbFavorites = await fetchFavoritesFromDB();
+        setList(dbFavorites);
+      } else {
+        setList(getFavorites());
+      }
+      setLoaded(true);
+    }
+    load();
   }, []);
 
-  function remove(id: string) {
-    removeFavorite(id);
+  async function remove(id: string) {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      await removeFavoriteFromDB(id);
+    } else {
+      removeFavorite(id);
+    }
     setList((prev) => prev.filter((j) => j.id !== id));
     toast.success("Removed from saved");
   }
