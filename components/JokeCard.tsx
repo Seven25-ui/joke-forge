@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import ShareCard from "./ShareCard";
 import {
   isFavorite,
   toggleFavorite,
@@ -15,6 +15,13 @@ import { MOOD_THEMES } from "@/lib/moodTheme";
 import { playPop, speak } from "@/lib/sound";
 import type { Mood } from "@/lib/types";
 import Mascot from "./Mascot";
+
+const ShareCard = dynamic(() => import("./ShareCard"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-40 animate-pulse rounded-2xl border border-zinc-800 bg-zinc-900/60" />
+  ),
+});
 
 interface Props {
   content: string;
