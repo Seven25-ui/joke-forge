@@ -32,12 +32,21 @@ export const metadata: Metadata = {
     description:
       "Generate original Pinoy jokes in seconds — Bisaya, Tagalog, English. AI-powered with Joke Battle, Leaderboard, Favorites, and Share Card.",
     siteName: "JokeForge",
+    images: [
+      {
+        url: "https://joke-forge.vercel.app/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "JokeForge 🎭 — AI-Powered Pinoy Joke Generator",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "JokeForge 🎭 — AI-Powered Pinoy Joke Generator",
     description:
       "Generate original Pinoy jokes in seconds — Bisaya, Tagalog, English.",
+    images: ["https://joke-forge.vercel.app/og-image.png"],
   },
   robots: {
     index: true,
