@@ -40,6 +40,7 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
 
   useEffect(() => {
     if (!jokeId) return;
+    const id = jokeId;
     let active = true;
     async function check() {
       const supabase = createClient();
@@ -50,14 +51,14 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
           const res = await fetch("/api/favorites");
           const data = await res.json();
           const inDB = (data.favorites ?? []).some(
-            (f: { joke_id: string }) => f.joke_id === jokeId
+            (f: { joke_id: string }) => f.joke_id === id
           );
           if (active) setSaved(inDB);
         } catch {
           if (active) setSaved(false);
         }
       } else {
-        if (active) setSaved(isFavorite(jokeId));
+        if (active) setSaved(isFavorite(id));
       }
     }
     check();
