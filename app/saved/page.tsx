@@ -60,6 +60,12 @@ export default function SavedPage() {
 
           <div className="flex items-center gap-2 text-xs sm:gap-4 sm:text-sm">
             <Link
+              href="/search"
+              className="whitespace-nowrap text-zinc-400 transition hover:text-white"
+            >
+              Search 🔍
+            </Link>
+            <Link
               href="/"
               className="hidden whitespace-nowrap text-zinc-400 transition hover:text-white sm:inline"
             >
