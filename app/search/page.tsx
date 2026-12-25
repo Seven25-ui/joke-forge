@@ -86,7 +86,8 @@ export default async function SearchPage({ searchParams }: Props) {
           <Link href="/" className="shrink-0 font-bold text-violet-400">
             JokeForge 🎭
           </Link>
-          <div className="flex items-center gap-2 text-xs sm:gap-4 sm:text-sm">
+
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto text-xs sm:gap-4 sm:text-sm">
             <Link
               href="/battle"
               className="whitespace-nowrap text-zinc-400 transition hover:text-white"
@@ -95,7 +96,7 @@ export default async function SearchPage({ searchParams }: Props) {
             </Link>
             <Link
               href="/leaderboard"
-              className="whitespace-nowrap text-zinc-400 transition hover:text-white"
+              className="hidden whitespace-nowrap text-zinc-400 transition hover:text-white sm:inline"
             >
               Leaderboard 🏆
             </Link>
@@ -106,6 +107,7 @@ export default async function SearchPage({ searchParams }: Props) {
               Saved 💾
             </Link>
           </div>
+
           <div className="shrink-0">
             <UserButton />
           </div>

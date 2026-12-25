@@ -96,7 +96,7 @@ export default async function LeaderboardPage({ searchParams }: Props) {
             JokeForge 🎭
           </Link>
 
-          <div className="flex items-center gap-2 text-xs sm:gap-4 sm:text-sm">
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto text-xs sm:gap-4 sm:text-sm">
             <Link
               href="/search"
               className="whitespace-nowrap text-zinc-400 transition hover:text-white"
