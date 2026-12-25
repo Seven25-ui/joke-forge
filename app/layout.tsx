@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import { Analytics } from "@vercel/analytics/react";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -27,6 +28,13 @@ export const metadata: Metadata = {
   creator: "Seven25-ui",
   verification: {
     google: "2fSJzvRiW2-Hl2vvu2m9E43OcXRcbycLAlkcncDEqss",
+  },
+  manifest: "/manifest.json",
+  themeColor: "#8b5cf6",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "JokeForge",
   },
   openGraph: {
     type: "website",
@@ -111,6 +119,7 @@ export default function RootLayout({
           }}
         />
         <Analytics />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
