@@ -19,13 +19,9 @@ export default function NavMenu() {
         type="button"
         onClick={() => setOpen(!open)}
         aria-label="Toggle menu"
-        className="rounded-lg border border-zinc-700 bg-zinc-800 p-2 text-zinc-300 transition hover:bg-zinc-700"
+        className="p-2 text-zinc-300 transition hover:text-white"
       >
-        {open ? (
-          <span className="text-sm">✕</span>
-        ) : (
-          <span className="text-sm">☰</span>
-        )}
+        {open ? <span className="text-lg">✕</span> : <span className="text-lg">☰</span>}
       </button>
 
       {open && (
