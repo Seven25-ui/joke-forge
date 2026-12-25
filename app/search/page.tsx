@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import UserButton from "@/components/UserButton";
 import Footer from "@/components/Footer";
 import SearchFilters from "@/components/SearchFilters";
+import JokeCard from "@/components/JokeCard";
 
 export const instant = false;
 
@@ -52,30 +53,17 @@ async function SearchResults({
       <p className="text-xs text-zinc-500">
         {jokes.length} ka joke{jokes.length > 1 ? "s" : ""} nga nakit-an
       </p>
-      <ol className="space-y-3">
+      <div className="space-y-4">
         {jokes.map((j) => (
-          <li
+          <JokeCard
             key={j.id}
-            className="group relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-5 shadow-xl backdrop-blur transition hover:border-violet-500/50"
-          >
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-fuchsia-500/5 opacity-0 transition group-hover:opacity-100" />
-            <div className="relative">
-              <p className="leading-relaxed text-zinc-100">{j.content}</p>
-              <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                <span className="rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1 text-violet-300">
-                  {j.language}
-                </span>
-                <span className="rounded-full border border-fuchsia-500/20 bg-fuchsia-500/10 px-3 py-1 text-fuchsia-300">
-                  {j.mood}
-                </span>
-                <span className="rounded-full bg-zinc-800 px-3 py-1 text-zinc-400">
-                  Elo {j.elo}
-                </span>
-              </div>
-            </div>
-          </li>
+            content={j.content}
+            language={j.language}
+            mood={j.mood}
+            jokeId={j.id}
+          />
         ))}
-      </ol>
+      </div>
     </div>
   );
 }
@@ -110,6 +98,12 @@ export default async function SearchPage({ searchParams }: Props) {
               className="whitespace-nowrap text-zinc-400 transition hover:text-white"
             >
               Leaderboard 🏆
+            </Link>
+            <Link
+              href="/saved"
+              className="whitespace-nowrap text-zinc-400 transition hover:text-white"
+            >
+              Saved 💾
             </Link>
           </div>
           <div className="shrink-0">
