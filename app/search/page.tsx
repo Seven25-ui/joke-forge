@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import UserButton from "@/components/UserButton";
+import NavMenu from "@/components/NavMenu";
 import Footer from "@/components/Footer";
 import SearchFilters from "@/components/SearchFilters";
 import JokeCard from "@/components/JokeCard";
@@ -82,34 +83,16 @@ export default async function SearchPage({ searchParams }: Props) {
       </div>
 
       <div className="relative mx-auto max-w-2xl p-6">
-        <nav className="mb-10 flex items-center justify-between gap-2 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 px-3 py-2.5 backdrop-blur sm:px-4 sm:py-3">
+        <nav className="relative mb-10 flex items-center justify-between gap-2 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 px-3 py-2.5 backdrop-blur sm:px-4 sm:py-3">
           <Link href="/" className="shrink-0 font-bold text-violet-400">
             JokeForge 🎭
           </Link>
 
-          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto text-xs sm:gap-4 sm:text-sm">
-            <Link
-              href="/battle"
-              className="whitespace-nowrap text-zinc-400 transition hover:text-white"
-            >
-              Battle ⚔️
-            </Link>
-            <Link
-              href="/leaderboard"
-              className="hidden whitespace-nowrap text-zinc-400 transition hover:text-white sm:inline"
-            >
-              Leaderboard 🏆
-            </Link>
-            <Link
-              href="/saved"
-              className="whitespace-nowrap text-zinc-400 transition hover:text-white"
-            >
-              Saved 💾
-            </Link>
-          </div>
-
-          <div className="shrink-0">
-            <UserButton />
+          <div className="flex items-center gap-2">
+            <NavMenu />
+            <div className="shrink-0">
+              <UserButton />
+            </div>
           </div>
         </nav>
 
