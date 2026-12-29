@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { connection } from "next/server";
 import Generator from "@/components/Generator";
 import TrendingFeed from "@/components/TrendingFeed";
 import Stats from "@/components/Stats";
@@ -10,22 +11,23 @@ import { supabase } from "@/lib/supabase";
 export const instant = false;
 
 export default async function Home() {
+  await connection();
   const { data: topJokes } = await supabase
     .from("jokes")
     .select("id, content, language, mood, elo")
     .order("elo", { ascending: false })
-    .limit(1);
+    .limit(500);
 
-  const jokeOfTheDay = topJokes?.[0];
+  const jokeOfTheDay = topJokes?.[Math.floor(Math.random() * topJokes.length)];
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-zinc-950 text-zinc-100">
+    <main className="relative min-h-screen overflow-clip bg-zinc-950 text-zinc-100">
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-violet-600/20 blur-3xl" />
         <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-fuchsia-600/10 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto max-w-2xl p-6">
+      <div className="relative mx-auto max-w-5xl p-4 sm:p-6">
         <nav className="relative mb-10 flex items-center justify-between gap-2 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 px-3 py-2.5 backdrop-blur sm:px-4 sm:py-3">
           <Link href="/" className="shrink-0 font-bold text-violet-400">
             JokeForge 🎭
@@ -39,11 +41,11 @@ export default async function Home() {
           </div>
         </nav>
 
-        <div className="mb-8 text-center">
+        <div className="mb-6 text-center">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1 text-xs font-medium text-violet-300">
             ✨ AI-Powered · Bisaya · Tagalog · English
           </div>
-          <h1 className="text-5xl font-extrabold tracking-tight">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
             <span className="bg-gradient-to-r from-white via-violet-200 to-violet-400 bg-clip-text text-transparent">
               JokeForge
             </span>{" "}
@@ -55,7 +57,7 @@ export default async function Home() {
         </div>
 
         {jokeOfTheDay && (
-          <div className="mb-8 rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/40 to-zinc-900/60 p-6 shadow-xl backdrop-blur">
+          <div className="mb-6 rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/40 to-zinc-900/60 p-6 shadow-xl backdrop-blur">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-300">
               🏆 Joke of the Day
             </div>
@@ -76,11 +78,15 @@ export default async function Home() {
           </div>
         )}
 
-        <Stats />
-
-        <TrendingFeed />
-
-        <Generator />
+        <div className="mb-8 grid gap-6 lg:grid-cols-5">
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-3">
+            <Generator />
+          </div>
+          <aside className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+            <Stats />
+            <TrendingFeed />
+          </aside>
+        </div>
 
         <Footer />
       </div>

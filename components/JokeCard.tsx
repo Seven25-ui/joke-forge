@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
@@ -204,7 +204,7 @@ export default function JokeCard({ content, language, mood, jokeId }: Props) {
           </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-4 flex flex-col gap-3">
           <div className="flex flex-wrap gap-2 text-xs">
             {language && (
               <span className="rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1 text-violet-300">

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import JokeCard from "./JokeCard";
 import MoodSelector from "./MoodSelector";
 import Mascot from "./Mascot";
+import WalkingSkeleton from "./WalkingSkeleton";
 import { MOOD_THEMES } from "@/lib/moodTheme";
 import { playDrumRoll } from "@/lib/sound";
 import type { Joke, Mood } from "@/lib/types";
@@ -46,6 +47,7 @@ export default function Generator() {
   }
 
   return (
+    <>
     <div
       className={`space-y-6 rounded-3xl border border-zinc-800/80 bg-zinc-900/40 p-6 backdrop-blur transition-colors ${
         theme?.glow ? `shadow-lg ${theme.glow}` : ""
@@ -144,5 +146,7 @@ export default function Generator() {
         </div>
       )}
     </div>
+    {!loading && jokes.length === 0 && <WalkingSkeleton />}
+    </>
   );
 }
